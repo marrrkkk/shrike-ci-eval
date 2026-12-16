@@ -1,0 +1,15 @@
+name: probe-tools
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          echo "pnpm_path=$(which pnpm || echo MISSING)"
+          echo "pnpm_version=$(pnpm --version 2>&1 | head -1)"
+          echo "corepack_pnpm=$(corepack pnpm --version 2>&1 | head -1)"

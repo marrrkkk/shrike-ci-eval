@@ -19,7 +19,6 @@ jobs:
         uses: getshrike/shrike/packages/action@fix/ci-eval-findings
         with:
           mode: report
-          base: origin/${{ github.base_ref }}
           token: ${{ secrets.GITHUB_TOKEN }}
         env:
           SHRIKE_CLI: /tmp/shrike-cli/node_modules/getshrike/bin/shrike.mjs
@@ -31,3 +30,5 @@ jobs:
           name: shrike-sarif
           path: .shrike/report.sarif
           if-no-files-found: ignore
+
+# retest tweak: no base input (published 1.9.0 CLI rejects --format with --base; fixed on branch)

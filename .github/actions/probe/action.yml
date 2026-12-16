@@ -1,0 +1,11 @@
+name: probe
+inputs:
+  fail-on:
+    default: "never"
+  max-items:
+    default: "0"
+  mode:
+    default: "delta"
+runs:
+  using: node24
+  main: main.cjs

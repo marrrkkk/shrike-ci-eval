@@ -1,0 +1,14 @@
+name: probe
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/probe
+        with:
+          mode: delta
+          fail-on: newly-dead
+          max-items: "5"

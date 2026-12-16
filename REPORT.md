@@ -166,3 +166,23 @@ That is: one command, zero hand-edits, green on clean PRs, red (with an explanat
 *Findings filed as issues on getshrike/shrike: #184 (input env hyphen/gate), #185 (generator workflow), #186 (prune prerequisites), #187 (#private false positives), #188 (reporting/SARIF/artifact/PR comment).*
 
 *Cleanup: eval PRs in temporal/next-portfolio closed and branches deleted (repos back to original branches only); fork PRs in marrrkkk/chalk, marrrkkk/axios, marrrkkk/react closed (forks kept as evidence — delete anytime); marrrkkk/shrike-ci-eval left public as the evidence archive (delete anytime).*
+
+---
+
+## Retest after fixes (2026-12-16, later)
+
+All findings fixed in getshrike/shrike **PR #189** (squash `6b55eae`), release-trigger follow-up **#190** (`2501029`), regression-row **#191**. Issues #184–#188 closed. Main CI green after #191.
+
+| # | Original bug | Fix | Live retest |
+|---|---|---|---|
+| 1 | `fail-on`/`max-items` ignored (hyphen env) | Read `INPUT_FAIL-ON` first, underscore fallback | R1 gate orphan **fails** + sticky comment (runs 49728089786, 49729210269 update-in-place ✓); R2 gate clean passes with "No newly dead code." comment |
+| 2 | Generated workflow `@v1` 404 + no install + hardcoded base | Pinned `@v<version>`, isolated `--prefix` install + `SHRIKE_CLI`, PR-base default, shallow fetch, artifact upload; releases maintain moving `v1` tag (created at merge commit) | R7 generated-verbatim-shape **green + `shrike-delta` artifact** (49728217991); R8 `@v1` **green** (49731718448) |
+| 3 | Incomparable fails open | Gate mode fails closed + `::warning::` annotation | R4 vs `origin/incomp`: `##[warning]resolver configuration changed…`, count=0 but **red** (49728171754) |
+| 4 | Count double-counts symbol+file | `count`=symbols, new `files` output | R1 log: `count=1 files=1` for one symbol in one file |
+| 5 | No artifact / no SARIF / phantom PR-comment permission | Artifact step in generated workflow; `mode: report` SARIF + code-scanning upload with token; gate sticky comment wired to the requested permission | R5 SARIF **uploaded** (`Shrike … results=3` in code-scanning analyses, 49728743134); artifacts on R1/R7 runs |
+| 6 | Prune: token, create-PR toggle, pnpm check, empty PR on rejection, labels | `token` input → `GH_TOKEN` env; docs prerequisites; `init` direct-tsc for declared typescript; `prune --pr` opens nothing at zero verified; labels auto-created | R6 prune with token **success** → draft cleanup PR #18 by bot (49728754160); local fixed-CLI prune → PR #19 with labels `shrike,cleanup` auto-created+applied |
+| 7 | `#private` members always flagged unused | `visit_private_field_expression` in SelfReads; ANALYSIS_VERSION 129 | Temporal rescan: 12 → **0** memberDiagnostics |
+| 8 | `report --format --base` rejected (found during retest) | `analyzePair` extraFlags += format/baseline | Unit test + local SARIF-with-base works; published 1.9.0 CLI still rejects until next release |
+| 9 | "1 dead symbols" grammar | Singularized in CLI prune, engine cleanloop, surface/flags/members/deps/branches/css commit messages | Contracts test asserts `shrike: remove 1 dead symbol (batch_…)` |
+
+**Known remaining step (release, not code):** action-side fixes are live now via the `@v1` tag (pointing at `6b55eae`) and any branch ref. The npm-published CLI is still 1.9.0, so (a) freshly generated workflows pin `@v1.9.0` (old action) until 1.9.1 is released, and (b) CLI-side fixes (prune zero-verified guard, label creation, report `--base`+`--format`, grammar) take effect on release. Cut 1.9.1 to close that gap; the release workflow's `major-tag` job will move `v1` forward automatically (and `v*.*.*` trigger keeps `v1` from starting release runs).

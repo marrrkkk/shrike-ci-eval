@@ -1,0 +1,34 @@
+name: shrike-report
+on: [pull_request]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  shrike:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - run: git fetch --depth=1 origin "+refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --prefix /tmp/shrike-cli getshrike@1.9.0
+      - id: shrike
+        uses: getshrike/shrike/packages/action@fix/ci-eval-findings
+        with:
+          mode: report
+          token: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          SHRIKE_CLI: /tmp/shrike-cli/node_modules/getshrike/bin/shrike.mjs
+      - if: always()
+        run: echo "count=${{ steps.shrike.outputs.count }} sarif=${{ steps.shrike.outputs.sarif-path }}"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shrike-sarif
+          path: .shrike/report.sarif
+          if-no-files-found: ignore
+
+# retest tweak: no base input (published 1.9.0 CLI rejects --format with --base; fixed on branch)

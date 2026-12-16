@@ -1,0 +1,24 @@
+name: Shrike prune
+on: [pull_request]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  shrike:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install
+      - run: npm install --prefix /tmp/shrike-cli getshrike@1.9.0
+      - uses: getshrike/shrike/packages/action@fix/ci-eval-findings
+        with:
+          mode: prune
+          base: origin/${{ github.base_ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          SHRIKE_CLI: /tmp/shrike-cli/node_modules/getshrike/bin/shrike.mjs

@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm install
+      - run: npm install --package-lock=false
       - run: npm install --prefix /tmp/shrike-cli getshrike@1.9.0
       - uses: getshrike/shrike/packages/action@fix/ci-eval-findings
         with:
